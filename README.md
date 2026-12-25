@@ -1,6 +1,6 @@
-# 🎬 NotebookLM / Gemini Notebook Prompt Generator
+# 🎬 Gemini Notebook Prompt Generator
 
-Profesionální generátor promptů pro tvorbu videa, audia a **Cinematic Video Overviews** v panelu **Studio** (NotebookLM, od července 2026 přejmenováno na **Gemini Notebook**).
+Profesionální generátor promptů pro tvorbu videa, audia a **Cinematic Video Overviews** v panelu **Studio** v **Gemini Notebook**.
 
 ## ✨ Funkce
 
@@ -21,7 +21,7 @@ Profesionální generátor promptů pro tvorbu videa, audia a **Cinematic Video 
 2. Vyber formát, jazyk výstupu a vyplň téma (cílovou skupinu, úroveň hloubky)
 3. Nastav styl vyprávění a vizuální styl (u Videa) nebo mluvčí a ROLE LOCK (u Audia)
 4. Klikni na **„Generovat prompt“**
-5. Zkopíruj výstup do příslušných polí v **Gemini Notebook / NotebookLM Studio**
+5. Zkopíruj výstup do příslušných polí v **Gemini Notebook Studio**
    - U **Videa** vlož první pole do *Custom / Describe a custom visual style* a druhé do *Steering prompt / Customize* (u *Explainer* lze před renderem zapnout *Review producer notes*).
 
 ## 📚 Oficiální dokumentace Googlu

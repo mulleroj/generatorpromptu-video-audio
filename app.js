@@ -383,7 +383,7 @@ const updateMediaMode = () => {
   }
 };
 
-// --- Cinematic Overview (NotebookLM) ---
+// --- Cinematic Overview (Gemini Notebook) ---
 const cinematicTemplates = {
   english: {
     coTopic: "Daily routine",

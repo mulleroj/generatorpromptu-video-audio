@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Generátor strukturovaných promptů pro Video Overview, Audio Overview a Cinematic Overview v Google NotebookLM / Gemini Notebook Studio." />
-    <title>NotebookLM / Gemini Notebook Prompt Builder</title>
+    <meta name="description" content="Generátor strukturovaných promptů pro Video Overview, Audio Overview a Cinematic Overview v Google Gemini Notebook Studio." />
+    <title>Gemini Notebook Prompt Builder</title>
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="assets/favicon.png" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -16,16 +16,19 @@
   <body>
     <header class="hero">
       <div class="container hero__inner">
-        <div class="hero__text">
+        <div class="hero__left">
           <a class="hero__brand" href="https://ai-ve-vyuce.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="AI ve Výuce">
             <img src="assets/ai-ve-vyuce-robot.png" alt="AI ve Výuce robot" class="hero__mascot" />
             <img src="assets/ai-ve-vyuce-logo.png" alt="AI ve Výuce – Inspirace, nástroje, praxe pro učitele" class="hero__wordmark" />
           </a>
-          <p class="kicker">NotebookLM / Gemini Notebook Studio</p>
-          <h1>Generátor promptů pro video a audio</h1>
-          <p class="subtitle">
-            Sestavte prompt pro <strong>Video Overview</strong>, <strong>Audio Overview</strong> nebo <strong>Cinematic Overview</strong>. Nastavení vlevo, živý výstup vpravo.
-          </p>
+          <span class="hero__divider" aria-hidden="true"></span>
+          <div class="hero__text">
+            <p class="kicker">Gemini Notebook Studio</p>
+            <h1>Generátor promptů pro video a audio</h1>
+            <p class="subtitle">
+              Sestavte prompt pro <strong>Video Overview</strong>, <strong>Audio Overview</strong> nebo <strong>Cinematic Overview</strong>.
+            </p>
+          </div>
         </div>
         <div class="media-toggle media-toggle--main" role="tablist" aria-label="Režim generátoru">
           <input type="radio" id="mediaVideo" name="mediaType" value="Video" checked />
@@ -612,7 +615,7 @@
           <div class="section cinematic-intro">
             <h2>Cinematic Overview</h2>
             <p class="helper cinematic-intro__text">
-              Prompt pro modul <strong>Cinematic Video Overview</strong> v Gemini Notebook / NotebookLM. Vyplňte parametry a zkopírujte anglický výstup do pole <em>Steering prompt</em>.
+              Prompt pro modul <strong>Cinematic Video Overview</strong> v Gemini Notebook. Vyplňte parametry a zkopírujte anglický výstup do pole <em>Steering prompt</em>.
             </p>
             <p class="doc-note">
               ⚠️ Podle oficiální dokumentace Googlu je <strong>Cinematic Overview</strong> dostupný pouze v <strong>angličtině</strong> (18+, tarify Google AI Pro / Ultra) a <strong>nevyužívá</strong> nativní výběr <em>Visual Style</em>. Volby kamery, hudby a negativních omezení níže slouží jako rozšířené pokyny pro steering (nebo pro nástroje Veo / Google Flow).
@@ -857,7 +860,7 @@
       <section class="card output audio-output" id="audioOutputSection" style="display: none;">
         <header>
           <h2>Vygenerovaný prompt pro Audio Overview</h2>
-          <p>Zkopírujte a vložte do pole přizpůsobení v Gemini Notebook / NotebookLM Studio.</p>
+          <p>Zkopírujte a vložte do pole přizpůsobení v Gemini Notebook Studio.</p>
         </header>
         <textarea id="promptOutput" rows="16" readonly></textarea>
         <div class="char-meta">
@@ -907,7 +910,7 @@
       <section class="card output cinematic-output" id="cinematicOutputSection" style="display: none;">
         <header>
           <h2>Cinematic Overview — prompt</h2>
-          <p>Zkopírujte do Gemini Notebook / NotebookLM (Cinematic Video Overview → <em>Steering prompt</em>).</p>
+          <p>Zkopírujte do Gemini Notebook (Cinematic Video Overview → <em>Steering prompt</em>).</p>
         </header>
         <textarea id="cinematicOutput" rows="22" readonly class="cinematic-output-text"></textarea>
         <div class="char-meta">
