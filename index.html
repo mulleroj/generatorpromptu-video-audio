@@ -3,30 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Generátor strukturovaných promptů pro Video Overview, Audio Overview a Cinematic Overview v Google NotebookLM / Gemini Notebook Studio." />
     <title>NotebookLM / Gemini Notebook Prompt Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="hero">
-      <div class="container">
-        <p class="kicker">Video & Audio Prompt Builder</p>
-        <h1>Generátor promptů pro NotebookLM / Gemini Notebook</h1>
-        <p class="subtitle">
-          Vytvořte prompt pro <strong>Video Overview</strong>, <strong>Audio Overview</strong> nebo <strong>Cinematic Overview</strong> v panelu Studio. Zvolte formát, styl a zaměření — vše se automaticky poskládá.
-        </p>
+      <div class="container hero__inner">
+        <div class="hero__text">
+          <p class="kicker">NotebookLM / Gemini Notebook Studio</p>
+          <h1>Generátor promptů pro video a audio</h1>
+          <p class="subtitle">
+            Sestavte prompt pro <strong>Video Overview</strong>, <strong>Audio Overview</strong> nebo <strong>Cinematic Overview</strong>. Nastavení vlevo, živý výstup vpravo.
+          </p>
+        </div>
+        <div class="media-toggle media-toggle--main" role="tablist" aria-label="Režim generátoru">
+          <input type="radio" id="mediaVideo" name="mediaType" value="Video" checked />
+          <label for="mediaVideo">Video</label>
+          <input type="radio" id="mediaAudio" name="mediaType" value="Audio" />
+          <label for="mediaAudio">Audio</label>
+          <input type="radio" id="mediaCinematic" name="mediaType" value="CinematicOverview" />
+          <label for="mediaCinematic">Cinematic Overview</label>
+        </div>
       </div>
     </header>
 
-    <main class="container">
-      <div class="media-toggle media-toggle--main" role="tablist" aria-label="Režim generátoru">
-        <input type="radio" id="mediaVideo" name="mediaType" value="Video" checked />
-        <label for="mediaVideo">🎥 Video</label>
-        <input type="radio" id="mediaAudio" name="mediaType" value="Audio" />
-        <label for="mediaAudio">🎙️ Audio</label>
-        <input type="radio" id="mediaCinematic" name="mediaType" value="CinematicOverview" />
-        <label for="mediaCinematic">🎬 Cinematic Overview</label>
-      </div>
-
+    <main class="container studio-layout">
+      <div class="studio-panel studio-panel--form">
       <div id="studioFormContainer">
       <form id="promptForm" class="card" novalidate>
         
@@ -76,6 +82,12 @@
           <p class="helper audio-only is-hidden">
             💡 Gemini Notebook podporuje 80+ jazyků v nastavení UI (<em>Output language</em>). Volba délky Shorter / Default / Longer je v dokumentaci Googlu dostupná pouze pro angličtinu.
           </p>
+          <div class="doc-link audio-only is-hidden">
+            <span>Součást modulu Audio (Immersive):</span>
+            <a href="https://gntb-immersive.netlify.app/" target="_blank" rel="noopener noreferrer">
+              Otevřít Immersive Audio nástroj ↗
+            </a>
+          </div>
           <p class="helper video-only">
             💡 Formát <strong>Explainer</strong> podporuje 80+ jazyků a výběr vizuálního stylu (vč. <em>Custom</em>). Formát <strong>Short</strong> (~60 s) podporuje 70+ jazyků, ale nemá volbu vizuálního stylu.
           </p>
@@ -831,7 +843,9 @@
           </div>
         </form>
       </div>
+      </div>
 
+      <aside class="studio-panel studio-panel--output" aria-label="Vygenerované prompty">
       <!-- Audio výstup - jedno okno -->
       <section class="card output audio-output" id="audioOutputSection" style="display: none;">
         <header>
@@ -897,6 +911,7 @@
           <span id="coCopyStatus" class="status" aria-live="polite"></span>
         </div>
       </section>
+      </aside>
     </main>
 
     <script src="app.js"></script>

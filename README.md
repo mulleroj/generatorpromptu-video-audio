@@ -6,7 +6,7 @@ Profesionální generátor promptů pro tvorbu videa, audia a **Cinematic Video 
 
 - **3 režimy:** **🎥 Video Overview**, **🎙️ Audio Overview** a **🎬 Cinematic Overview**
 - **Podpora oficiálních formátů ze Studio UI:**
-  - *Audio:* `Deep Dive`, `Brief` (1 mluvčí), `Critique`, `Debate`, `Immersive` + délka `Shorter / Default / Longer` (anglické UI)
+  - *Audio:* `Deep Dive`, `Brief` (1 mluvčí), `Critique`, `Debate`, `Immersive` + délka `Shorter / Default / Longer` (anglické UI) a odkaz na doplňkový nástroj [gntb-immersive.netlify.app](https://gntb-immersive.netlify.app/)
   - *Video:* `Explainer` (včetně oficiálních předvoleb stylů: Classic, Whiteboard, Watercolor, Retro Print, Heritage, Paper-craft, Kawaii, Anime + vlastní *Custom visual style*) a `Short` (~60 s)
   - *Cinematic Overview:* anglický steering prompt s šablonami, sekvencemi kamery, hudbou a negativními omezeními (pro steering nebo nástroje Veo / Google Flow)
 - **13 stylů vyprávění** — od učitelského po provokativní styl
