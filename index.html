@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NotebookLM Video & Audio Prompt Builder</title>
+    <title>NotebookLM / Gemini Notebook Prompt Builder</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="hero">
       <div class="container">
         <p class="kicker">Video & Audio Prompt Builder</p>
-        <h1>Generátor promptů pro NotebookLM Studio</h1>
+        <h1>Generátor promptů pro NotebookLM / Gemini Notebook</h1>
         <p class="subtitle">
-          Vytvořte prompt pro video, audio nebo <strong>Cinematic Overview</strong>. Zvolte základní parametry a styl — zbytek se doplní automaticky.
+          Vytvořte prompt pro <strong>Video Overview</strong>, <strong>Audio Overview</strong> nebo <strong>Cinematic Overview</strong> v panelu Studio. Zvolte formát, styl a zaměření — vše se automaticky poskládá.
         </p>
       </div>
     </header>
@@ -28,28 +28,43 @@
       </div>
 
       <div id="studioFormContainer">
-      <form id="promptForm" class="card">
+      <form id="promptForm" class="card" novalidate>
         
         <!-- 1. ZÁKLADY -->
         <div class="section">
           <h2>1. Základy</h2>
           
           <div class="row">
-            
-            <label>
-              Délka *
-              <select id="duration" name="duration" required>
-                <option value="2-3 min">2-3 min</option>
-                <option value="3-5 min">3-5 min</option>
-                <option value="5-8 min">5-8 min</option>
-                <option value="8-10 min">8-10 min</option>
-                <option value="10-12 min">10-12 min</option>
-                <option value="12-15 min">12-15 min</option>
+            <label class="video-only">
+              Formát videa (Studio)
+              <select id="videoFormat" name="videoFormat">
+                <option value="Explainer" selected>Explainer (podrobný výklad + vizuální styly)</option>
+                <option value="Short">Short (~60 s, rychlé shrnutí)</option>
+              </select>
+            </label>
+
+            <label class="audio-only is-hidden">
+              Formát audia (Studio)
+              <select id="audioFormat" name="audioFormat">
+                <option value="Deep Dive" selected>Deep Dive (rozhovor 2 moderátorů)</option>
+                <option value="Brief">Brief (1 mluvčí, do 2 min)</option>
+                <option value="Critique">Critique (konstruktivní hodnocení, 2 mluvčí)</option>
+                <option value="Debate">Debate (formální debata, 2 mluvčí)</option>
+                <option value="Immersive">Immersive (více mluvčích + hudba/SFX, 18+)</option>
+              </select>
+            </label>
+
+            <label class="audio-only is-hidden">
+              Délka (nastavení ve Studio UI)
+              <select id="audioLength" name="audioLength">
+                <option value="Shorter">Shorter (kratší)</option>
+                <option value="Default" selected>Default (výchozí)</option>
+                <option value="Longer">Longer (delší)</option>
               </select>
             </label>
             
             <label>
-              Jazyk *
+              Jazyk výstupu *
               <select id="outputLanguage" name="outputLanguage" required>
                 <option value="Čeština">Čeština</option>
                 <option value="Slovenština">Slovenština</option>
@@ -58,6 +73,12 @@
               </select>
             </label>
           </div>
+          <p class="helper audio-only is-hidden">
+            💡 Gemini Notebook podporuje 80+ jazyků v nastavení UI (<em>Output language</em>). Volba délky Shorter / Default / Longer je v dokumentaci Googlu dostupná pouze pro angličtinu.
+          </p>
+          <p class="helper video-only">
+            💡 Formát <strong>Explainer</strong> podporuje 80+ jazyků a výběr vizuálního stylu (vč. <em>Custom</em>). Formát <strong>Short</strong> (~60 s) podporuje 70+ jazyků, ale nemá volbu vizuálního stylu.
+          </p>
           
           <label>
             Hlavní téma *
@@ -222,12 +243,12 @@
             </div>
             
             <!-- ROLE LOCK MODUL -->
-            <div class="role-lock-section">
+            <div class="role-lock-section" id="roleLockSection">
               <label style="font-weight: 600; margin-top: 1rem; display: block;">
                 🔒 ROLE LOCK (Hlas a identita mluvčích)
               </label>
               <p class="helper" style="margin-top: 0.5rem;">
-                💡 ROLE LOCK je jazykový zámek identity. Neřídí syntetický hlas, ale výrazně stabilizuje role v NotebookLM Audio.
+                💡 ROLE LOCK je jazykový zámek identity. Neřídí syntetický hlas (v dokumentaci Googlu mohou nastat náhodné změny mluvčího či třetí hlas), ale pomáhá stabilizovat role.
               </p>
               
               <label class="checkbox-label" title="Zabrání prohození hlasů. Každý mluvčí má pevně dané pohlaví, perspektivu a jazykové tvary.">
@@ -239,15 +260,15 @@
                 <div class="row">
                   <label>
                     Pohlaví mluvčího 1
-                    <select id="speaker1gender" name="speaker1gender" required>
+                    <select id="speaker1gender" name="speaker1gender">
                       <option value="">-- Vyberte pohlaví --</option>
                       <option value="male">Muž</option>
                       <option value="female">Žena</option>
                     </select>
                   </label>
-                  <label>
+                  <label class="dual-speaker-only">
                     Pohlaví mluvčího 2
-                    <select id="speaker2gender" name="speaker2gender" required>
+                    <select id="speaker2gender" name="speaker2gender">
                       <option value="">-- Vyberte pohlaví --</option>
                       <option value="male">Muž</option>
                       <option value="female">Žena</option>
@@ -356,9 +377,9 @@
                 <input type="checkbox" id="noMetaComments" name="noMetaComments" checked />
                 Zákaz meta-komentářů (mluv jen v roli postav)
               </label>
-              <label class="checkbox-label" title="Používej přirozené české vulgarismy jen když to sedí situaci, ne jako stand-up.">
-                <input type="checkbox" id="subtleVulgarity" name="subtleVulgarity" checked />
-                Vulgarismy situačně a střídmě
+              <label class="checkbox-label" title="Pozor: obscénnost může v Gemini Notebook vyvolat safety flag a zablokovat generování.">
+                <input type="checkbox" id="subtleVulgarity" name="subtleVulgarity" />
+                Vulgarismy situačně a střídmě (může spustit safety filtr)
               </label>
               <label class="checkbox-label">
                 <input type="checkbox" id="allowOverlap" name="allowOverlap" checked />
@@ -370,16 +391,28 @@
           </div>
           
           <!-- Vizuální styl - jen pro video -->
-          <div class="video-only">
+          <div class="video-only" id="videoVisualSection">
             <label>
               Vizuální styl
-              <select id="visualStyle" name="visualStyle" onchange="document.getElementById('artStyleWrapper').style.display = (this.value === 'Umělecký (vlastní)') ? 'block' : 'none'; if(window.updateOutput) updateOutput();">
-                <option value="Automatický">Automatický</option>
-                <option value="Minimalistický">Minimalistický</option>
-                <option value="Ilustrační">Ilustrační</option>
-                <option value="Retro / papírový">Retro / papírový</option>
-                <option value="Technický / Bauhaus">Technický / Bauhaus</option>
-                <option value="Umělecký (vlastní)">Umělecký (vlastní)</option>
+              <select id="visualStyle" name="visualStyle">
+                <optgroup label="Oficiální předvolby Gemini Notebook (Explainer)">
+                  <option value="Automatický">Auto-select (Automatický)</option>
+                  <option value="Classic">Classic</option>
+                  <option value="Whiteboard">Whiteboard</option>
+                  <option value="Watercolor">Watercolor</option>
+                  <option value="Retro Print">Retro Print</option>
+                  <option value="Heritage">Heritage</option>
+                  <option value="Paper-craft">Paper-craft</option>
+                  <option value="Kawaii">Kawaii</option>
+                  <option value="Anime">Anime</option>
+                </optgroup>
+                <optgroup label="Vlastní popis (Custom visual style)">
+                  <option value="Minimalistický">Minimalistický</option>
+                  <option value="Ilustrační">Ilustrační</option>
+                  <option value="Retro / papírový">Retro / papírový</option>
+                  <option value="Technický / Bauhaus">Technický / Bauhaus</option>
+                  <option value="Umělecký (vlastní)">Umělecký (vlastní — 17 stylů)</option>
+                </optgroup>
               </select>
             </label>
             
@@ -455,15 +488,16 @@
               </select>
             </label>
             
-            <label class="video-only">
-              Poměr stran
-              <select id="aspectRatio" name="aspectRatio">
-                <option value="16:9 (YouTube)">16:9 (YouTube)</option>
-                <option value="9:16 (Shorts/mobil)">9:16 (Shorts/mobil)</option>
-                <option value="1:1 (sociální sítě)">1:1 (sociální sítě)</option>
-              </select>
-            </label>
+            <div class="video-only" style="align-self: end;">
+              <label class="checkbox-label" title="V Gemini Notebook Studio můžete před finálním renderem zkontrolovat a upravit Producer notes.">
+                <input type="checkbox" id="producerNotes" name="producerNotes" />
+                Přidat připomínku: <strong>Review producer notes</strong>
+              </label>
+            </div>
           </div>
+          <p class="helper video-only">
+            💡 Poznámka: Gemini Notebook Video Overview nemá v UI přepínač poměru stran (16:9 / 9:16 / 1:1). Před renderováním můžete v panelu Studio zapnout <em>Review producer notes</em> a jednorázově upravit osnovu.
+          </p>
         </div>
 
         <!-- 4. OBSAH A ZAMĚŘENÍ -->
@@ -559,7 +593,10 @@
           <div class="section cinematic-intro">
             <h2>Cinematic Overview</h2>
             <p class="helper cinematic-intro__text">
-              Prompt pro modul <strong>Cinematic Overview</strong> v NotebookLM. Vyplňte parametry a zkopírujte výstup do studia.
+              Prompt pro modul <strong>Cinematic Video Overview</strong> v Gemini Notebook / NotebookLM. Vyplňte parametry a zkopírujte anglický výstup do pole <em>Steering prompt</em>.
+            </p>
+            <p class="doc-note">
+              ⚠️ Podle oficiální dokumentace Googlu je <strong>Cinematic Overview</strong> dostupný pouze v <strong>angličtině</strong> (18+, tarify Google AI Pro / Ultra) a <strong>nevyužívá</strong> nativní výběr <em>Visual Style</em>. Volby kamery, hudby a negativních omezení níže slouží jako rozšířené pokyny pro steering (nebo pro nástroje Veo / Google Flow).
             </p>
             <label class="template-label">
               Přednastavená šablona
@@ -798,10 +835,13 @@
       <!-- Audio výstup - jedno okno -->
       <section class="card output audio-output" id="audioOutputSection" style="display: none;">
         <header>
-          <h2>Vygenerovaný prompt pro Audio</h2>
-          <p>Zkopírujte a vložte do NotebookLM Studio.</p>
+          <h2>Vygenerovaný prompt pro Audio Overview</h2>
+          <p>Zkopírujte a vložte do pole přizpůsobení v Gemini Notebook / NotebookLM Studio.</p>
         </header>
         <textarea id="promptOutput" rows="16" readonly></textarea>
+        <div class="char-meta">
+          <span id="audioCharCount" class="char-count">0 znaků</span>
+        </div>
         <div class="actions">
           <button type="button" id="copyBtn" class="secondary">Kopírovat</button>
           <span id="copyStatus" class="status" aria-live="polite"></span>
@@ -814,9 +854,12 @@
           <div class="output-box">
             <header>
               <h2>🎨 Vizuální styl</h2>
-              <p>Vložit do NotebookLM Studio → <strong>Describe a custom visual style</strong></p>
+              <p>Vložit do Studio → <strong>Custom / Describe a custom visual style</strong> (u formátu <em>Explainer</em>)</p>
             </header>
             <textarea id="videoVisualOutput" rows="12" readonly></textarea>
+            <div class="char-meta">
+              <span id="videoVisualCharCount" class="char-count">0 znaků</span>
+            </div>
             <div class="actions">
               <button type="button" class="secondary copy-btn" data-target="videoVisualOutput">Kopírovat</button>
               <span class="status" aria-live="polite"></span>
@@ -826,9 +869,12 @@
           <div class="output-box">
             <header>
               <h2>🎯 AI moderátoři se zaměří</h2>
-              <p>Vložit do NotebookLM Studio → <strong>Customize</strong></p>
+              <p>Vložit do Studio → <strong>Steering prompt / Customize</strong></p>
             </header>
             <textarea id="videoContentOutput" rows="12" readonly></textarea>
+            <div class="char-meta">
+              <span id="videoContentCharCount" class="char-count">0 znaků</span>
+            </div>
             <div class="actions">
               <button type="button" class="secondary copy-btn" data-target="videoContentOutput">Kopírovat</button>
               <span class="status" aria-live="polite"></span>
@@ -840,9 +886,12 @@
       <section class="card output cinematic-output" id="cinematicOutputSection" style="display: none;">
         <header>
           <h2>Cinematic Overview — prompt</h2>
-          <p>Zkopírujte do NotebookLM (Cinematic Overview).</p>
+          <p>Zkopírujte do Gemini Notebook / NotebookLM (Cinematic Video Overview → <em>Steering prompt</em>).</p>
         </header>
         <textarea id="cinematicOutput" rows="22" readonly class="cinematic-output-text"></textarea>
+        <div class="char-meta">
+          <span id="cinematicCharCount" class="char-count">0 znaků</span>
+        </div>
         <div class="actions">
           <button type="button" class="secondary" id="coCopyBtn">Copy to clipboard</button>
           <span id="coCopyStatus" class="status" aria-live="polite"></span>

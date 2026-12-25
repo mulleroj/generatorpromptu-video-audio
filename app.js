@@ -333,284 +333,37 @@ const artStyles = {
   }
 };
 
-const buildPrompt = () => {
-  const mediaType = getValue("mediaType");
-  console.log("Building prompt for mediaType:", mediaType);
-  const topic = getValue("topic");
-  const duration = getValue("duration");
-  const language = getValue("outputLanguage");
-  const targetGroup = getValue("targetGroup");
-  const depthLevel = getValue("depthLevel");
-  const narrationStyle = getValue("narrationStyle");
-  const narrationTone = getValue("narrationTone");
-  const pacing = getValue("pacing");
-  const visualStyle = getValue("visualStyle");
-  const artStyle = getValue("artStyle");
-  const structure = getValue("structure");
-  const transitions = getValue("transitions");
-  const summaryAtEnd = getValue("summaryAtEnd");
-  const aspectRatio = getValue("aspectRatio");
-  const focusOn = getValue("focusOn");
-  const omit = getValue("omit");
-  const notes = getValue("notes");
-  const sourceHandling = getValue("sourceHandling");
-  const repetitionLevel = getValue("repetitionLevel");
-  const colorTone = getValue("colorTone");
-  const imageStyle = getValue("imageStyle");
-  const forbiddenElements = getValue("forbiddenElements");
-  const explainTerms = getChecked("explainTerms");
-  const useExamples = getChecked("useExamples");
-  const useAnalogies = getChecked("useAnalogies");
-
-  const selectedNarration = narrationStyles[narrationStyle];
-  const selectedArt = artStyles[artStyle];
-  const isVideo = mediaType === "Video";
-
-  let lines = [];
-
-  // Hlavička
-  lines.push(`=== NotebookLM Studio ${mediaType} Prompt ===`);
-  lines.push("");
-
-  // Základní parametry
-  lines.push("ZÁKLADNÍ PARAMETRY:");
-  lines.push(`- Téma: ${topic}`);
-  lines.push(`- Délka: ${duration}`);
-  lines.push(`- Jazyk: ${language}`);
-  lines.push(`- Cílová skupina: ${targetGroup}`);
-  lines.push(`- Úroveň hloubky: ${depthLevel}`);
-  lines.push("");
-
-  // Styl vyprávění
-  lines.push("STYL VYPRÁVĚNÍ:");
-  lines.push(`- Styl: ${narrationStyle}`);
-  if (selectedNarration) {
-    lines.push(`  → ${selectedNarration.prompt}`);
-  }
-  lines.push(`- Tón: ${narrationTone}`);
-  lines.push(`- Tempo: ${pacing}`);
-  
-  // Detaily mluvčích a scénář (jen pro audio)
-  if (!isVideo) {
-    const speaker1 = getValue("speaker1");
-    const speaker2 = getValue("speaker2");
-    const speaker1personality = getValue("speaker1personality");
-    const speaker2personality = getValue("speaker2personality");
-    const audioContext = getValue("audioContext");
-    const literaryStyle = getValue("literaryStyle");
-    const filmStyle = getValue("filmStyle");
-    const styleInspiration = getValue("styleInspiration");
-    const allowOverlap = getChecked("allowOverlap");
-    
-    const personality1 = speakerPersonalities[speaker1personality];
-    const personality2 = speakerPersonalities[speaker2personality];
-    const literary = literaryStyles[literaryStyle];
-    const film = filmStyles[filmStyle];
-    
-    if (speaker1 || speaker2 || audioContext) {
-      lines.push("");
-      lines.push("MLUVČÍ A SCÉNÁŘ:");
-      
-      if (speaker1) {
-        lines.push(`- Mluvčí 1: ${speaker1}`);
-        if (personality1) {
-          lines.push(`  Osobnost: ${personality1.label}`);
-          lines.push(`  → ${personality1.instruction}`);
-        }
-      }
-      
-      if (speaker2) {
-        lines.push(`- Mluvčí 2: ${speaker2}`);
-        if (personality2) {
-          lines.push(`  Osobnost: ${personality2.label}`);
-          lines.push(`  → ${personality2.instruction}`);
-        }
-      }
-      
-      if (audioContext) {
-        lines.push(`- Kontext: ${audioContext}`);
-      }
-      
-      if (styleInspiration) {
-        lines.push(`- Inspirace: ${styleInspiration}`);
-      }
-      
-      lines.push("  → Maintain character consistency and dynamic throughout.");
-    }
-    
-    // Literární a filmový styl
-    if (literary || film) {
-      lines.push("");
-      lines.push("CHARAKTER PROJEVU:");
-      if (literary) {
-        lines.push(`- Literární styl: ${literary.label}`);
-        lines.push(`  → ${literary.instruction}`);
-      }
-      if (film) {
-        lines.push(`- Filmová dynamika: ${film.label}`);
-        lines.push(`  → ${film.instruction}`);
-      }
-    }
-    
-    // ROLE LOCK blok
-    const roleLockLines = buildRoleLockBlock(speaker1, speaker2);
-    if (roleLockLines.length > 0) {
-      lines.push(...roleLockLines);
-    }
-    
-    // Vyvážení rolí mluvčích
-    const speakerBalance = getValue("speakerBalance");
-    const structureLevel = getValue("structureLevel");
-    const silenceHandling = getValue("silenceHandling");
-    const implicitStructure = getChecked("implicitStructure");
-    const noMetaComments = getChecked("noMetaComments");
-    const subtleVulgarity = getChecked("subtleVulgarity");
-    
-    lines.push("");
-    lines.push("DYNAMIKA DIALOGU:");
-    
-    // Vyvážení mluvčích
-    if (speakerBalance === "speaker1_leads") {
-      lines.push("- Speaker 1 carries the main content and drives the conversation.");
-      lines.push("- Speaker 2 reacts, comments, asks clarifying questions, adds humor.");
-    } else if (speakerBalance === "speaker2_leads") {
-      lines.push("- Speaker 2 carries the main content and drives the conversation.");
-      lines.push("- Speaker 1 reacts, comments, asks clarifying questions, adds humor.");
-    } else {
-      lines.push("- Both speakers contribute equally to the content.");
-      lines.push("- Natural back-and-forth, balanced exchange of ideas.");
-    }
-    
-    // Míra struktury
-    if (structureLevel === "low") {
-      lines.push("- Structure: Very loose, feels like natural conversation with tangents.");
-    } else if (structureLevel === "high") {
-      lines.push("- Structure: Clear thematic blocks, but NO explicit chapter names or transitions.");
-    } else {
-      lines.push("- Structure: Medium - clear flow but organic transitions.");
-    }
-    
-    // Práce s tichem
-    if (silenceHandling === "minimum") {
-      lines.push("- Minimal pauses, keep the energy flowing.");
-    } else if (silenceHandling === "dramatic") {
-      lines.push("- Use meaningful silence when something lands hard. Let moments breathe.");
-    } else {
-      lines.push("- Natural pauses for emphasis and reflection.");
-    }
-    
-    // Pokročilá pravidla
-    lines.push("");
-    lines.push("PRAVIDLA PROJEVU:");
-    
-    if (implicitStructure) {
-      lines.push("- NEVER say 'now chapter', 'let's summarize', 'in this section'.");
-      lines.push("- Structure must be FELT from the flow, never announced.");
-    }
-    
-    if (noMetaComments) {
-      lines.push("- NO meta-commentary: never say 'in this podcast', 'as we discuss'.");
-      lines.push("- Stay fully IN CHARACTER. Speak only as the personas, never as hosts.");
-    }
-    
-    if (subtleVulgarity) {
-      lines.push("- Use natural Czech vulgarisms ONLY when it fits the moment.");
-      lines.push("- Not for shock value or constant comedy. Situational and authentic.");
-    }
-    
-    if (allowOverlap) {
-      lines.push("- Include natural spontaneity: laughter, voice overlaps, interruptions.");
-      lines.push("- Make dialogue sound authentic and unscripted.");
-    }
-  }
-  
-  lines.push("");
-
-  // Vizuální styl (jen pro video)
-  if (isVideo) {
-    lines.push("VIZUÁLNÍ STYL:");
-    lines.push(`- Poměr stran: ${aspectRatio}`);
-    lines.push(`- Styl: ${visualStyle}`);
-    
-    if (visualStyle === "Umělecký (vlastní)" && selectedArt) {
-      lines.push(`- Umělecký styl: ${artStyle}`);
-      lines.push(`  → ${selectedArt.prompt}`);
-      lines.push(`  → ${selectedArt.avoid}`);
-    }
-    
-    if (colorTone && colorTone !== "Automatická") {
-      lines.push(`- Barevnost: ${colorTone}`);
-    }
-    if (imageStyle) {
-      lines.push(`- Styl obrázků: ${imageStyle}`);
-    }
-    if (forbiddenElements) {
-      lines.push(`- Vyhnout se: ${forbiddenElements}`);
-    }
-    lines.push("");
-  }
-
-  // Struktura
-  lines.push("STRUKTURA:");
-  lines.push(`- Členění: ${structure}`);
-  lines.push(`- Přechody: ${transitions}`);
-  lines.push(`- Shrnutí na konci: ${summaryAtEnd}`);
-  lines.push(`- Míra opakování: ${repetitionLevel}`);
-  lines.push("");
-
-  // Řízení obsahu
-  lines.push("ŘÍZENÍ OBSAHU:");
-  lines.push(`- Práce se zdroji: ${sourceHandling}`);
-  
-  if (focusOn) {
-    lines.push(`- Zaměřit se na: ${focusOn}`);
-  }
-  if (omit) {
-    lines.push(`- Vynechat: ${omit}`);
-  }
-  
-  const extras = [];
-  if (explainTerms) extras.push("vysvětlovat pojmy");
-  if (useExamples) extras.push("používat příklady");
-  if (useAnalogies) extras.push("používat analogie");
-  if (extras.length) {
-    lines.push(`- Doplňkové instrukce: ${extras.join(", ")}`);
-  }
-  
-  if (notes) {
-    lines.push(`- Poznámky: ${notes}`);
-  }
-  lines.push("");
-
-  // Specifika pro audio
-  if (!isVideo) {
-    lines.push("SPECIFIKA PRO AUDIO:");
-    lines.push("- Nepoužívej odkazy na vizuály.");
-    lines.push("- Neříkej 'jak vidíte na obrázku'.");
-    lines.push("- Struktura musí být zřetelná i bez vizuální opory.");
-    lines.push("");
-  }
-
-  // Závěrečné instrukce
-  lines.push("DŮLEŽITÉ:");
-  if (isVideo) {
-    lines.push("- Udrž čisté layouty a vysoký kontrast.");
-    lines.push("- Každý snímek má jasnou hierarchii informací.");
-    lines.push("- Nepoužívej stock fotky, preferuj ilustrace/ikony.");
-  } else {
-    lines.push("- Dbej na srozumitelný výklad a čistou dikci.");
-    lines.push("- Udrž konzistentní hlas a hlasitost.");
-  }
-
-  return lines.join("\n");
+// Aktualizace viditelnosti prvků podle formátu audia (Brief = 1 mluvčí)
+const updateAudioFormatVisibility = () => {
+  const isAudio = getValue("mediaType") === "Audio";
+  const isBrief = getValue("audioFormat") === "Brief";
+  document.querySelectorAll(".dual-speaker-only").forEach((el) => {
+    el.classList.toggle("is-hidden", isAudio && isBrief);
+  });
 };
 
-// Aktualizace viditelnosti video-only prvků
+// Aktualizace viditelnosti prvků podle formátu videa (Short nemá nativní výběr stylu)
+const updateVideoFormatVisibility = () => {
+  const isVideo = getValue("mediaType") === "Video";
+  const isShort = getValue("videoFormat") === "Short";
+  const visualSec = document.getElementById("videoVisualSection");
+  if (visualSec) {
+    visualSec.classList.toggle("is-muted-note", isVideo && isShort);
+  }
+};
+
+// Aktualizace viditelnosti video-only a audio-only prvků
 const updateVideoVisibility = () => {
   const isVideo = getValue("mediaType") === "Video";
+  const isAudio = getValue("mediaType") === "Audio";
   document.querySelectorAll(".video-only").forEach((el) => {
     el.classList.toggle("is-hidden", !isVideo);
   });
+  document.querySelectorAll(".audio-only").forEach((el) => {
+    el.classList.toggle("is-hidden", !isAudio);
+  });
+  updateAudioFormatVisibility();
+  updateVideoFormatVisibility();
   // Přepni také output sekce
   updateOutputSections();
 };
@@ -807,17 +560,25 @@ const updateCoArtStyleInfo = () => {
   infoEl.textContent = info ? `${info.visual} ${info.narration}` : "";
 };
 
+const visualStyleEnglishMap = {
+  "Automatický": "auto-selected cinematic style matching the topic",
+  "Minimalistický": "minimalist, clean compositions with high clarity",
+  "Ilustrační": "illustrative, hand-crafted editorial visuals",
+  "Retro / papírový": "retro paper-cut / vintage educational aesthetic",
+  "Technický / Bauhaus": "technical Bauhaus geometric infographic style"
+};
+
 const getCoVisualStyleText = () => {
   const vs = getValue("coVisualStyle");
   if (vs === "Umělecký (vlastní)") {
     const art = getValue("coArtStyle");
     const info = artStyles[art];
     if (info) {
-      return `Umělecký (vlastní): ${art}. ${info.prompt}`;
+      return `${info.prompt} ${info.avoid}`;
     }
-    return `Umělecký (vlastní): ${art}`;
+    return art;
   }
-  return vs;
+  return visualStyleEnglishMap[vs] || vs;
 };
 
 const buildCinematicOverviewPrompt = () => {
@@ -1054,8 +815,23 @@ window.toggleRoleLockOptions = () => {
   }
 };
 
-// Generování ROLE LOCK bloku pro prompt
-const buildRoleLockBlock = (speaker1Name, speaker2Name) => {
+// Pomocná funkce pro zobrazení počtu znaků u výstupního pole
+const updateCharCount = (textareaId, counterId, softLimit = 0) => {
+  const ta = document.getElementById(textareaId);
+  const el = document.getElementById(counterId);
+  if (!ta || !el) return;
+  const len = ta.value.length;
+  if (softLimit > 0 && len > softLimit) {
+    el.textContent = `${len} znaků (doporučeno ≤ ${softLimit} pro klasické pole Customize ve Studio)`;
+    el.classList.add("char-count--warn");
+  } else {
+    el.textContent = `${len} znaků`;
+    el.classList.remove("char-count--warn");
+  }
+};
+
+// Generování ROLE LOCK bloku pro prompt (používá se v buildAudioPrompt)
+const buildRoleLockBlock = (speaker1Name, speaker2Name, isBrief = false) => {
   const roleLockEnabled = getChecked("roleLockEnabled");
   if (!roleLockEnabled) return [];
   
@@ -1081,32 +857,36 @@ const buildRoleLockBlock = (speaker1Name, speaker2Name) => {
     lines.push(`  Mluví výhradně ŽENSKÝM hlasem a z ŽENSKÉ perspektivy.`);
     lines.push(`  Používá důsledně ženské rodové tvary (řekla, udělala, byla jsem...).`);
   }
-  if (preventRoleSwitch) {
+  if (preventRoleSwitch && !isBrief) {
     lines.push(`  Nikdy nepřebírá roli, hlas ani perspektivu ostatních mluvčích.`);
   }
-  lines.push("");
   
-  // Mluvčí 2
-  const name2 = speaker2Name || "Mluvčí 2";
-  if (speaker2gender === "male") {
-    lines.push(`- ${name2} je MUŽ.`);
-    lines.push(`  Mluví výhradně MUŽSKÝM hlasem a z MUŽSKÉ perspektivy.`);
-    lines.push(`  Používá důsledně mužské rodové tvary (řekl, udělal, byl jsem...).`);
-  } else if (speaker2gender === "female") {
-    lines.push(`- ${name2} je ŽENA.`);
-    lines.push(`  Mluví výhradně ŽENSKÝM hlasem a z ŽENSKÉ perspektivy.`);
-    lines.push(`  Používá důsledně ženské rodové tvary (řekla, udělala, byla jsem...).`);
-  }
-  if (preventRoleSwitch) {
-    lines.push(`  Nikdy nepřebírá roli, hlas ani perspektivu ostatních mluvčích.`);
+  // Mluvčí 2 (neplatí pro Brief - 1 mluvčí)
+  if (!isBrief) {
+    lines.push("");
+    const name2 = speaker2Name || "Mluvčí 2";
+    if (speaker2gender === "male") {
+      lines.push(`- ${name2} je MUŽ.`);
+      lines.push(`  Mluví výhradně MUŽSKÝM hlasem a z MUŽSKÉ perspektivy.`);
+      lines.push(`  Používá důsledně mužské rodové tvary (řekl, udělal, byl jsem...).`);
+    } else if (speaker2gender === "female") {
+      lines.push(`- ${name2} je ŽENA.`);
+      lines.push(`  Mluví výhradně ŽENSKÝM hlasem a z ŽENSKÉ perspektivy.`);
+      lines.push(`  Používá důsledně ženské rodové tvary (řekla, udělala, byla jsem...).`);
+    }
+    if (preventRoleSwitch) {
+      lines.push(`  Nikdy nepřebírá roli, hlas ani perspektivu ostatních mluvčích.`);
+    }
   }
   lines.push("");
   
   // Globální pravidla
   lines.push("GLOBÁLNÍ PRAVIDLA ROLE LOCK:");
-  lines.push("- Každý mluvčí musí po celou dobu audia dodržovat svou identitu, hlas a jazykové tvary.");
-  lines.push("- Mluvčí si nesmí přebírat repliky, role ani vypravěčskou perspektivu.");
-  lines.push("- Každá replika musí být jasně přiřazena jednomu mluvčímu.");
+  lines.push("- Dodržuj identitu, hlas a jazykové tvary po celou dobu audia.");
+  if (!isBrief) {
+    lines.push("- Mluvčí si nesmí přebírat repliky, role ani vypravěčskou perspektivu.");
+    lines.push("- Každá replika musí být jasně přiřazena jednomu mluvčímu.");
+  }
   
   if (enforceGenderForms) {
     lines.push("- V češtině VŽDY používej správné rodové tvary podle pohlaví mluvčího.");
@@ -1114,20 +894,20 @@ const buildRoleLockBlock = (speaker1Name, speaker2Name) => {
   }
   
   if (autoCorrectRole) {
-    lines.push("");
-    lines.push("AUTOMATICKÁ SEBEKOREKCE:");
-    lines.push("- Pokud by došlo k porušení role (špatný rod, hlas nebo perspektiva),");
-    lines.push("  okamžitě se vrať k poslední správné replice a pokračuj správně v dané roli.");
+    lines.push("- Při porušení role (špatný rod/perspektiva) se okamžitě oprav a pokračuj správně.");
   }
   
   return lines;
 };
 
-// Generování kompletního promptu pro Audio - PEVNÁ STRUKTURA
+// Generování kompletního promptu pro Audio Overview
 const buildAudioPrompt = () => {
   const lines = [];
   
   // Získání hodnot z formuláře
+  const audioFormat = getValue("audioFormat") || "Deep Dive";
+  const audioLength = getValue("audioLength") || "Default";
+  const outputLanguage = getValue("outputLanguage");
   const topic = getValue("topic");
   const targetGroup = getValue("targetGroup");
   const depthLevel = getValue("depthLevel");
@@ -1140,15 +920,45 @@ const buildAudioPrompt = () => {
   const speakerBalance = getValue("speakerBalance");
   const speaker1 = getValue("speaker1") || "Mluvčí 1";
   const speaker2 = getValue("speaker2") || "Mluvčí 2";
+  const speaker1personality = getValue("speaker1personality");
+  const speaker2personality = getValue("speaker2personality");
+  const audioContext = getValue("audioContext");
+  const literaryStyle = getValue("literaryStyle");
+  const filmStyle = getValue("filmStyle");
+  const styleInspiration = getValue("styleInspiration");
+  const structureLevel = getValue("structureLevel");
+  const silenceHandling = getValue("silenceHandling");
+  const implicitStructure = getChecked("implicitStructure");
+  const noMetaComments = getChecked("noMetaComments");
+  const subtleVulgarity = getChecked("subtleVulgarity");
+  const allowOverlap = getChecked("allowOverlap");
+  const structure = getValue("structure");
+  const transitions = getValue("transitions");
+  const summaryAtEnd = getValue("summaryAtEnd");
+  const sourceHandling = getValue("sourceHandling");
+  const repetitionLevel = getValue("repetitionLevel");
   const useExamples = getChecked("useExamples");
   const useAnalogies = getChecked("useAnalogies");
   const explainTerms = getChecked("explainTerms");
+
+  const isBrief = audioFormat === "Brief";
+  const selectedNarration = narrationStyles[narrationStyle];
+  const personality1 = speakerPersonalities[speaker1personality];
+  const personality2 = speakerPersonalities[speaker2personality];
+  const literary = literaryStyles[literaryStyle];
+  const film = filmStyles[filmStyle];
   
   // Určení rolí mluvčích podle speakerBalance
   let role1 = "vysvětlující, nositel obsahu";
   let role2 = "reagující, doplňující, glosující";
   
-  if (speakerBalance === "speaker2_leads") {
+  if (audioFormat === "Debate") {
+    role1 = "zastánce prvního úhlu pohledu";
+    role2 = "oponent / druhý úhel pohledu";
+  } else if (audioFormat === "Critique") {
+    role1 = "hodnotí silné stránky a přínos";
+    role2 = "upozorňuje na slabiny a možná zlepšení";
+  } else if (speakerBalance === "speaker2_leads") {
     role1 = "reagující, doplňující, glosující";
     role2 = "vysvětlující, nositel obsahu";
   } else if (speakerBalance === "equal") {
@@ -1165,105 +975,117 @@ const buildAudioPrompt = () => {
     ? "pomocí " + explanationMethods.join(", ") 
     : "srozumitelně a přístupně";
   
-  // === SEKCE 1: ROLE A SITUACE ===
-  lines.push("🧠 ROLE A SITUACE");
+  // === SEKCE 1: FORMÁT, ROLE A SITUACE ===
+  lines.push("🧠 FORMÁT, ROLE A SITUACE");
   lines.push("");
-  lines.push("Jste 2 mluvčí v audio rozhovoru.");
+  lines.push(`Formát ve Studio UI: ${audioFormat} | Délka: ${audioLength} | Jazyk: ${outputLanguage}`);
   lines.push("");
-  lines.push(`Mluvčí 1: ${speaker1} – ${role1}`);
-  lines.push("");
-  lines.push(`Mluvčí 2: ${speaker2} – ${role2}`);
-  lines.push("");
-  lines.push("Chovejte se přirozeně, jako při skutečném rozhovoru.");
-  lines.push("Mluvčí se nepředstavují, nemluví o sobě ani o tom, že jsou AI.");
+  if (isBrief) {
+    lines.push("Jsi 1 mluvčí, který stručně shrne klíčové body (do 2 minut).");
+    lines.push(`Mluvčí: ${speaker1}`);
+    if (personality1) {
+      lines.push(`Osobnost: ${personality1.label} (${personality1.instruction})`);
+    }
+  } else {
+    lines.push(audioFormat === "Immersive"
+      ? "Jste více mluvčích v pohlcujícím audio pořadu s atmosférou a zvukovými efekty."
+      : "Jste 2 mluvčí v audio rozhovoru.");
+    lines.push(`Mluvčí 1: ${speaker1} – ${role1}`);
+    if (personality1) {
+      lines.push(`  Osobnost: ${personality1.label} (${personality1.instruction})`);
+    }
+    lines.push(`Mluvčí 2: ${speaker2} – ${role2}`);
+    if (personality2) {
+      lines.push(`  Osobnost: ${personality2.label} (${personality2.instruction})`);
+    }
+  }
+  if (audioContext) {
+    lines.push(`Kontext/scénář: ${audioContext}`);
+  }
+  if (styleInspiration) {
+    lines.push(`Inspirace stylem: ${styleInspiration}`);
+  }
+  lines.push("Chovejte se přirozeně, nemluvte o sobě jako o AI.");
   lines.push("");
   
   // === SEKCE 2: STYL VYPRÁVĚNÍ A JAZYK ===
   lines.push("🎙️ STYL VYPRÁVĚNÍ A JAZYK");
   lines.push("");
-  lines.push(`Používejte ${narrationStyle.toLowerCase()} jazyk:`);
-  lines.push("");
-  lines.push(`tón: ${narrationTone.toLowerCase()}`);
-  lines.push("");
-  lines.push(`tempo: ${pacing.toLowerCase()}`);
-  lines.push("");
-  lines.push("jazyk: přirozený, srozumitelný, bez akademického formalismu");
-  lines.push("");
+  lines.push(`Styl: ${narrationStyle}`);
+  if (selectedNarration) {
+    lines.push(`→ ${selectedNarration.prompt}`);
+  }
+  lines.push(`Tón: ${narrationTone.toLowerCase()} | Tempo: ${pacing.toLowerCase()}`);
+  if (literary) {
+    lines.push(`Literární charakter: ${literary.label} (${literary.instruction})`);
+  }
+  if (film) {
+    lines.push(`Filmová dynamika: ${film.label} (${film.instruction})`);
+  }
   lines.push(`Vysvětlujte pojmy ${explanationText}.`);
   lines.push("");
   
   // === SEKCE 3: ZAMĚŘENÍ OBSAHU ===
   lines.push("🎯 ZAMĚŘENÍ OBSAHU");
   lines.push("");
-  lines.push("Téma epizody:");
-  lines.push(topic);
-  lines.push("");
-  lines.push("Zaměřte se na:");
-  lines.push("");
-  lines.push(focusOn || "základní principy a praktické dopady");
-  lines.push("");
-  lines.push("Přizpůsobte výklad publiku:");
-  lines.push("");
-  lines.push(`cílová skupina: ${targetGroup}`);
-  lines.push("");
-  lines.push(`úroveň hloubky: ${depthLevel}`);
+  lines.push(`Téma: ${topic}`);
+  lines.push(`Zaměřte se na: ${focusOn || "základní principy a praktické dopady"}`);
+  lines.push(`Cílová skupina: ${targetGroup} | Úroveň hloubky: ${depthLevel}`);
+  lines.push(`Práce se zdroji: ${sourceHandling}`);
   lines.push("");
   
   // === SEKCE 4: OMEZENÍ A PRAVIDLA ===
   lines.push("🚫 OMEZENÍ A PRAVIDLA");
   lines.push("");
-  lines.push("Nemluvte o zdrojích, analýze dokumentů ani o struktuře rozhovoru");
-  lines.push("");
-  lines.push('Nepoužívejte meta-komentáře typu „v této části" nebo „teď si řekneme"');
-  lines.push("");
-  lines.push('Nemluvte k posluchači jako k „uživateli"');
-  lines.push("");
-  lines.push("Držte se role, nepřebírejte role druhého mluvčího");
+  if (noMetaComments) {
+    lines.push('- Bez meta-komentářů typu „v tomto podcastu", „v této části" nebo „teď si řekneme".');
+    lines.push('- Nemluvte k posluchači jako k „uživateli".');
+  }
+  if (implicitStructure) {
+    lines.push("- Struktura má být cítit z toku řeči, nepojmenovávejte kapitoly nahlas.");
+  }
+  if (!isBrief && allowOverlap) {
+    lines.push("- Povolena přirozená spontánnost (smích, krátké překryvy, reakce).");
+  }
+  if (subtleVulgarity) {
+    lines.push("- Vulgarismy jen výjimečně, situačně a přirozeně.");
+  }
+  if (omit) {
+    lines.push(`- Vynechat: ${omit}`);
+  }
   lines.push("");
   
-  // === SEKCE 5: STRUKTURA (IMPLICITNÍ) ===
-  lines.push("🧩 STRUKTURA (IMPLICITNÍ)");
+  // === SEKCE 5: STRUKTURA A DYNAMIKA ===
+  lines.push("🧩 STRUKTURA A DYNAMIKA");
   lines.push("");
-  lines.push("Rozhovor má přirozený tok:");
-  lines.push("");
-  lines.push("krátký kontext → rozvinutí tématu → srozumitelné uzavření");
-  lines.push("Strukturu nepojmenovávejte nahlas.");
-  lines.push("");
-  
-  // === SEKCE 6: DODATEČNÉ INSTRUKCE (VOLITELNÉ) ===
-  const additionalInstructions = [];
-  if (omit) additionalInstructions.push(`vyhnout se: ${omit}`);
-  if (notes) additionalInstructions.push(notes);
-  if (useAnalogies) additionalInstructions.push("používat analogie");
-  if (useExamples) additionalInstructions.push("uvádět praktické příklady");
-  
-  // ROLE LOCK instrukce
-  const roleLockEnabled = getChecked("roleLockEnabled");
-  if (roleLockEnabled) {
-    const speaker1gender = getValue("speaker1gender");
-    const speaker2gender = getValue("speaker2gender");
-    
-    if (speaker1gender === "male") {
-      additionalInstructions.push(`${speaker1} je MUŽ – používá mužské rodové tvary (řekl, udělal, byl jsem)`);
-    } else if (speaker1gender === "female") {
-      additionalInstructions.push(`${speaker1} je ŽENA – používá ženské rodové tvary (řekla, udělala, byla jsem)`);
-    }
-    
-    if (speaker2gender === "male") {
-      additionalInstructions.push(`${speaker2} je MUŽ – používá mužské rodové tvary (řekl, udělal, byl jsem)`);
-    } else if (speaker2gender === "female") {
-      additionalInstructions.push(`${speaker2} je ŽENA – používá ženské rodové tvary (řekla, udělala, byla jsem)`);
-    }
-    
-    additionalInstructions.push("Mluvčí si nesmí přebírat role ani perspektivu druhého");
+  lines.push(`Členění: ${structure} | Přechody: ${transitions} | Shrnutí na konci: ${summaryAtEnd}`);
+  lines.push(`Míra opakování: ${repetitionLevel}`);
+  if (structureLevel === "low") {
+    lines.push("Úroveň struktury: volný, přirozený rozhovor.");
+  } else if (structureLevel === "high") {
+    lines.push("Úroveň struktury: jasné tematické bloky (bez čtení nadpisů).");
+  } else {
+    lines.push("Úroveň struktury: střední, plynulý tok.");
+  }
+  if (silenceHandling === "minimum") {
+    lines.push("Práce s tichem: minimální pauzy, svižné tempo.");
+  } else if (silenceHandling === "dramatic") {
+    lines.push("Práce s tichem: výrazné pauzy tam, kde myšlenka potřebuje doznít.");
+  } else {
+    lines.push("Práce s tichem: přirozené pauzy.");
   }
   
-  if (additionalInstructions.length > 0) {
-    lines.push("➕ DODATEČNÉ INSTRUKCE");
+  // ROLE LOCK blok
+  const roleLockLines = buildRoleLockBlock(speaker1, speaker2, isBrief);
+  if (roleLockLines.length > 0) {
+    lines.push(...roleLockLines);
+  }
+  
+  // === SEKCE 6: DODATEČNÉ INSTRUKCE ===
+  if (notes) {
     lines.push("");
-    additionalInstructions.forEach(instruction => {
-      lines.push(`• ${instruction}`);
-    });
+    lines.push("➕ DODATEČNÉ INSTRUKCE");
+    lines.push(notes);
   }
   
   return lines.join("\n");
@@ -1271,20 +1093,31 @@ const buildAudioPrompt = () => {
 
 // Generování Video promptu - část 1: VIZUÁLNÍ STYL
 const buildVideoVisualPrompt = () => {
+  const videoFormat = getValue("videoFormat") || "Explainer";
   const visualStyle = getValue("visualStyle");
   const artStyle = getValue("artStyle");
   const imageStyle = getValue("imageStyle");
   const colorTone = getValue("colorTone");
   const forbiddenElements = getValue("forbiddenElements");
   
-  // Určení vizuálního stylu
-  let visualStyleText = visualStyle;
+  const lines = [];
+  if (videoFormat === "Short") {
+    lines.push("Poznámka: Formát Short (~60 s) v Gemini Notebook nemá nativní výběr Visual Style.");
+    lines.push("Níže je volitelný popis vizuálního směru pro případné použití v Explainer / Custom:");
+    lines.push("");
+  }
+
   if (visualStyle === "Umělecký (vlastní)" && artStyle) {
-    visualStyleText = artStyle;
+    const info = artStyles[artStyle];
+    lines.push(`Vizualizace videa ve stylu: ${artStyle}.`);
+    if (info) {
+      lines.push(info.prompt);
+      lines.push(info.avoid);
+    }
+  } else {
+    lines.push(`Vizualizace videa by měla mít styl: ${visualStyle}.`);
   }
   
-  const lines = [];
-  lines.push(`Vizualizace videa by měla mít styl: ${visualStyleText}.`);
   lines.push("");
   lines.push("Prosím, zahrň:");
   lines.push(`- typ ilustrací: ${imageStyle}`);
@@ -1300,20 +1133,39 @@ const buildVideoVisualPrompt = () => {
   return lines.join("\n");
 };
 
-// Generování Video promptu - část 2: AI MODERÁTOŘI SE ZAMĚŘÍ
+// Generování Video promptu - část 2: AI MODERÁTOŘI SE ZAMĚŘÍ (Steering prompt)
 const buildVideoContentPrompt = () => {
+  const videoFormat = getValue("videoFormat") || "Explainer";
+  const outputLanguage = getValue("outputLanguage");
   const topic = getValue("topic");
   const targetGroup = getValue("targetGroup");
   const depthLevel = getValue("depthLevel");
+  const narrationStyle = getValue("narrationStyle");
+  const narrationTone = getValue("narrationTone");
+  const pacing = getValue("pacing");
+  const structure = getValue("structure");
+  const transitions = getValue("transitions");
+  const summaryAtEnd = getValue("summaryAtEnd");
+  const sourceHandling = getValue("sourceHandling");
+  const repetitionLevel = getValue("repetitionLevel");
+  const producerNotes = getChecked("producerNotes");
   const focusOn = getValue("focusOn");
   const omit = getValue("omit");
+  const notes = getValue("notes");
+  const explainTerms = getChecked("explainTerms");
+  const useExamples = getChecked("useExamples");
+  const useAnalogies = getChecked("useAnalogies");
+  const selectedNarration = narrationStyles[narrationStyle];
   
   const lines = [];
+  lines.push(`Formát: ${videoFormat}${videoFormat === "Short" ? " (~60 s)" : ""} | Jazyk: ${outputLanguage}`);
   lines.push(`Toto video má vysvětlit hlavní téma: ${topic}.`);
+  lines.push(`Cílové publikum: ${targetGroup} | Úroveň hloubky: ${depthLevel}.`);
   lines.push("");
-  lines.push(`Cílové publikum je: ${targetGroup}.`);
-  lines.push("");
-  lines.push(`Úroveň hloubky má být: ${depthLevel}.`);
+  lines.push(`Styl výkladu: ${narrationStyle} (tón: ${narrationTone.toLowerCase()}, tempo: ${pacing.toLowerCase()}).`);
+  if (selectedNarration) {
+    lines.push(`→ ${selectedNarration.prompt}`);
+  }
   lines.push("");
   lines.push("Prosím, soustřeď se především na:");
   lines.push(`- ${focusOn || "základní principy a praktické dopady"}`);
@@ -1321,7 +1173,23 @@ const buildVideoContentPrompt = () => {
   lines.push("A neuváděj:");
   lines.push(`- ${omit || "zbytečné detaily a odbočky"}`);
   lines.push("");
-  lines.push("Použij jasný, přirozený výklad založený na přiložených zdrojích. Snaž se propojit klíčové body logicky a srozumitelně.");
+  lines.push(`Struktura: ${structure} | Přechody: ${transitions} | Shrnutí na konci: ${summaryAtEnd} | Opakování: ${repetitionLevel}.`);
+  lines.push(`Práce se zdroji: ${sourceHandling}.`);
+
+  const extras = [];
+  if (explainTerms) extras.push("vysvětlovat odborné pojmy");
+  if (useExamples) extras.push("používat praktické příklady");
+  if (useAnalogies) extras.push("používat analogie");
+  if (extras.length) {
+    lines.push(`Doplňkové instrukce: ${extras.join(", ")}.`);
+  }
+  if (notes) {
+    lines.push(`Poznámky: ${notes}`);
+  }
+  if (producerNotes) {
+    lines.push("");
+    lines.push("Tip pro Studio UI: před finálním renderováním zapni Review producer notes.");
+  }
   
   return lines.join("\n");
 };
@@ -1333,46 +1201,55 @@ const updateOutput = () => {
   }
 
   const topic = getValue("topic");
+  const videoVisualOutput = document.getElementById("videoVisualOutput");
+  const videoContentOutput = document.getElementById("videoContentOutput");
   
   if (!topic) {
     if (mediaType === "Audio") {
       output.value = "Vyplňte téma a vygenerujte prompt.";
+      updateCharCount("promptOutput", "audioCharCount", 500);
     } else {
-      document.getElementById("videoVisualOutput").value = "Vyplňte téma a vygenerujte prompt.";
-      document.getElementById("videoContentOutput").value = "";
+      if (videoVisualOutput) videoVisualOutput.value = "Vyplňte téma a vygenerujte prompt.";
+      if (videoContentOutput) videoContentOutput.value = "";
+      updateCharCount("videoVisualOutput", "videoVisualCharCount", 500);
+      updateCharCount("videoContentOutput", "videoContentCharCount", 500);
     }
     return;
   }
   
   // Validace ROLE LOCK - pohlaví musí být vyplněno (jen pro Audio)
   const roleLockEnabled = getChecked("roleLockEnabled");
+  const isBrief = getValue("audioFormat") === "Brief";
   if (mediaType === "Audio" && roleLockEnabled) {
     const speaker1gender = getValue("speaker1gender");
     const speaker2gender = getValue("speaker2gender");
-    if (!speaker1gender || !speaker2gender) {
-      output.value = "⚠️ ROLE LOCK je zapnutý, ale nemáte vyplněné pohlaví mluvčích.\n\nPro správné fungování ROLE LOCK vyplňte pohlaví obou mluvčích, nebo vypněte ROLE LOCK.";
+    if (!speaker1gender || (!isBrief && !speaker2gender)) {
+      output.value = isBrief
+        ? "⚠️ ROLE LOCK je zapnutý, ale nemáte vyplněné pohlaví mluvčího.\n\nVyplňte pohlaví mluvčího 1, nebo vypněte ROLE LOCK."
+        : "⚠️ ROLE LOCK je zapnutý, ale nemáte vyplněné pohlaví mluvčích.\n\nPro správné fungování ROLE LOCK vyplňte pohlaví obou mluvčích, nebo vypněte ROLE LOCK.";
+      updateCharCount("promptOutput", "audioCharCount", 500);
       return;
     }
   }
   
   try {
     if (mediaType === "Audio") {
-      const prompt = buildAudioPrompt();
-      output.value = prompt;
+      output.value = buildAudioPrompt();
+      updateCharCount("promptOutput", "audioCharCount", 500);
     } else {
       // Video - dvě části
-      const visualPrompt = buildVideoVisualPrompt();
-      const contentPrompt = buildVideoContentPrompt();
-      document.getElementById("videoVisualOutput").value = visualPrompt;
-      document.getElementById("videoContentOutput").value = contentPrompt;
+      if (videoVisualOutput) videoVisualOutput.value = buildVideoVisualPrompt();
+      if (videoContentOutput) videoContentOutput.value = buildVideoContentPrompt();
+      updateCharCount("videoVisualOutput", "videoVisualCharCount", 500);
+      updateCharCount("videoContentOutput", "videoContentCharCount", 500);
     }
   } catch (error) {
     console.error("Error generating prompt:", error);
     if (mediaType === "Audio") {
       output.value = "Chyba při generování promptu. Zkontrolujte konzoli prohlížeče.";
     } else {
-      document.getElementById("videoVisualOutput").value = "Chyba při generování promptu.";
-      document.getElementById("videoContentOutput").value = "";
+      if (videoVisualOutput) videoVisualOutput.value = "Chyba při generování promptu.";
+      if (videoContentOutput) videoContentOutput.value = "";
     }
   }
 };
@@ -1385,6 +1262,16 @@ document.querySelectorAll('input[name="mediaType"]').forEach((radio) => {
       updateOutput();
     }
   });
+});
+
+document.getElementById("audioFormat")?.addEventListener("change", () => {
+  updateAudioFormatVisibility();
+  updateOutput();
+});
+
+document.getElementById("videoFormat")?.addEventListener("change", () => {
+  updateVideoFormatVisibility();
+  updateOutput();
 });
 
 document.getElementById("coGrammarFocus")?.addEventListener("change", toggleCoGrammarCustom);
@@ -1410,13 +1297,16 @@ document.getElementById("coTemplate")?.addEventListener("change", (e) => {
 document.getElementById("cinematicForm")?.addEventListener("submit", (e) => {
   e.preventDefault();
   const topic = getValue("coTopic");
+  const coOut = document.getElementById("cinematicOutput");
   if (!topic) {
-    document.getElementById("cinematicOutput").value = "Vyplňte téma (Topic).";
+    coOut.value = "Vyplňte téma (Topic).";
+    updateCharCount("cinematicOutput", "cinematicCharCount");
     return;
   }
   const text = buildCinematicOverviewPrompt();
-  document.getElementById("cinematicOutput").value = text;
-  document.getElementById("cinematicOutput").focus();
+  coOut.value = text;
+  updateCharCount("cinematicOutput", "cinematicCharCount");
+  coOut.focus();
 });
 
 document.getElementById("coCopyBtn")?.addEventListener("click", () => {
@@ -1437,12 +1327,18 @@ document.getElementById("coResetBtn")?.addEventListener("click", () => {
   toggleCoNegativeCustom();
   document.getElementById("cinematicOutput").value = "";
   document.getElementById("coCopyStatus").textContent = "";
+  updateCharCount("cinematicOutput", "cinematicCharCount");
 });
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   updateOutput();
-  output.focus();
+  const mediaType = getValue("mediaType");
+  if (mediaType === "Audio") {
+    output.focus();
+  } else {
+    document.getElementById("videoVisualOutput")?.focus();
+  }
 });
 
 resetBtn.addEventListener("click", () => {
@@ -1455,18 +1351,15 @@ resetBtn.addEventListener("click", () => {
   // Reset Audio output
   output.value = "Vyplňte téma a vygenerujte prompt.";
   copyStatus.textContent = "";
+  updateCharCount("promptOutput", "audioCharCount", 500);
   
   // Reset Video outputs
   const videoVisualOutput = document.getElementById("videoVisualOutput");
   const videoContentOutput = document.getElementById("videoContentOutput");
   if (videoVisualOutput) videoVisualOutput.value = "Vyplňte téma a vygenerujte prompt.";
   if (videoContentOutput) videoContentOutput.value = "";
-  
-  // Reset output sections visibility (Video is default)
-  const videoSection = document.getElementById("videoOutputSection");
-  const audioSection = document.getElementById("audioOutputSection");
-  if (videoSection) videoSection.style.display = "block";
-  if (audioSection) audioSection.style.display = "none";
+  updateCharCount("videoVisualOutput", "videoVisualCharCount", 500);
+  updateCharCount("videoContentOutput", "videoContentCharCount", 500);
   
   // Reset ROLE LOCK options visibility
   const roleLockOptions = document.getElementById("roleLockOptions");
@@ -1503,8 +1396,6 @@ document.querySelectorAll(".copy-btn[data-target]").forEach(btn => {
   });
 });
 
-// Změna typu média: posluchače výše (updateMediaMode)
-
 // Změna vizuálního stylu
 const visualStyleSelect = document.getElementById("visualStyle");
 if (visualStyleSelect) {
@@ -1537,3 +1428,7 @@ toggleCoArtStyleVisibility();
 updateCoArtStyleInfo();
 toggleCoNegativeCustom();
 output.value = "Vyplňte téma a vygenerujte prompt.";
+updateCharCount("promptOutput", "audioCharCount", 500);
+updateCharCount("videoVisualOutput", "videoVisualCharCount", 500);
+updateCharCount("videoContentOutput", "videoContentCharCount", 500);
+updateCharCount("cinematicOutput", "cinematicCharCount");
